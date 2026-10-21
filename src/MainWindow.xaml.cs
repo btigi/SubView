@@ -108,17 +108,30 @@ namespace SubView
             ApplyFontSettings();
             OptionsWindow.FontSettingsChanged += ApplyFontSettings;
 
-            if (!string.IsNullOrEmpty(filePath) && File.Exists(filePath))
+            if (!string.IsNullOrEmpty(filePath))
             {
-                try
-                {
-                    LoadArchive(filePath);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Error opening archive:\n{ex.Message}",
-                        "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
+                var startupFile = filePath;
+                Loaded += (_, _) => OpenStartupFile(startupFile);
+            }
+        }
+
+        private void OpenStartupFile(string filePath)
+        {
+            if (!File.Exists(filePath))
+            {
+                MessageBox.Show($"File not found:\n{filePath}",
+                    "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            try
+            {
+                LoadArchive(filePath);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error opening archive:\n{ex.Message}",
+                    "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
